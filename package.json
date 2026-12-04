@@ -1,6 +1,6 @@
 {
   "name": "@serendevity/pi-gtd",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Personal GTD for pi — capture stray ideas, keep exactly one current task, and let every session resume where you left off.",
   "type": "module",
   "keywords": [

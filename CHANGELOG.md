@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.0] - 2026-12-04
 
 - Handoff-note policy settled (per-task notes stay unbounded, dedupe window widened, no committed-handoff convention):
   - `gtd_idea` gains an optional `note` param — pinned context on a parked idea survives promotion instead of starting the task from a blank slate
@@ -11,7 +11,7 @@
 - `/gtd-next -g` promotes a global idea into this project's current task (the idea moves stores)
 - Empty project inbox now points at the global inbox instead of just saying "empty"
 - `gtd_idea` tool guidance tightened: project inbox by default, `global: true` only for ideas not tied to the current repo
-- New store helper `takeFirstIdea`; test suite grown to 48 tests
+- New store helper `takeFirstIdea`; test suite grown to 51 tests
 
 ## [0.0.1] - 2026-12-04
 
