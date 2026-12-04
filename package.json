@@ -1,0 +1,61 @@
+{
+  "name": "@serendevity/pi-gtd",
+  "version": "0.0.1",
+  "description": "Personal GTD for pi — capture stray ideas, keep exactly one current task, and let every session resume where you left off.",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "gtd",
+    "task-tracking",
+    "pi",
+    "extension"
+  ],
+  "license": "MIT",
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "files": [
+    "index.ts",
+    "lib/types.ts",
+    "lib/store.ts",
+    "lib/format.ts",
+    "lib/status.ts",
+    "lib/panel.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.check.json"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-agent-core": "*",
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-agent-core": "^1.8.0",
+    "@earendil-works/pi-ai": "^1.8.0",
+    "@earendil-works/pi-coding-agent": "^1.8.0",
+    "@earendil-works/pi-tui": "^1.8.0",
+    "@types/node": "^26.6.11",
+    "typebox": "^1.4.7",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.14"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/khattaksd/pi-gtd.git"
+  },
+  "bugs": {
+    "url": "https://github.com/khattaksd/pi-gtd/issues"
+  },
+  "homepage": "https://github.com/khattaksd/pi-gtd#readme",
+  "publishConfig": {
+    "access": "public"
+  }
+}
