@@ -87,7 +87,8 @@ export default function gtdExtension(pi: ExtensionAPI) {
 			const cwd = cwdOf(ctx);
 			let text = (args ?? "").trim();
 			let forceGlobal = false;
-			if (text.startsWith("-g ")) {
+			// bare `-g` (no text) must count too, else "-g" gets captured as idea text
+			if (text === "-g" || text.startsWith("-g ")) {
 				forceGlobal = true;
 				text = text.slice(3).trim();
 			}
