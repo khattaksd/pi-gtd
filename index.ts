@@ -4,7 +4,7 @@
  * One flat list, three states (current / idea / done), exactly one current task.
  * Commands: /gtd /gtd-i /gtd-now /gtd-next /gtd-orient /gtd-wrap /gtd-done /gtd-q /gtd-list /gtd-menu
  * UI:       /gtd panel (overlay), always-on footer status line,
- *           TUI-only welcome entry on startup (never in LLM context)
+ *           TUI-only welcome entry on startup: status + fork + daily motto (never in LLM context)
  * Tools:    gtd_idea, gtd_show
  *
  * Storage: <projectRoot>/.pi/gtd.json (gitignored) or ~/.pi/agent/gtd/global.json
@@ -17,6 +17,7 @@ import { convertToLlm, serializeConversation } from "@earendil-works/pi-coding-a
 import { Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 import { buildInjection, buildWelcome, formatList, shortTime, taskLine, timeAgo } from "./lib/format";
+import { pickMotto } from "./lib/mottos";
 import { GtdPanel } from "./lib/panel";
 import { applyStatus } from "./lib/status";
 import {
@@ -471,10 +472,11 @@ Maximum 3 sentences, plain text, no preamble.`;
 	// TUI-only welcome (phase W, box 1): appendEntry + custom renderer — it renders
 	// in the transcript but never enters LLM context, so it costs zero tokens.
 	pi.registerEntryRenderer("gtd-welcome", (entry, _options, theme) => {
-		const data = entry.data as { headline: string; fork?: string };
-		// bare Text, dim fork — a signpost, not a task list
+		const data = entry.data as { headline: string; fork?: string; motto?: string };
+		// bare Text, dim fork + motto — a signpost, not a task list
 		const fork = data.fork ? `\n${theme.fg("dim", data.fork)}` : "";
-		return new Text(data.headline + fork, 0, 0);
+		const motto = data.motto ? `\n${theme.fg("dim", `❝ ${data.motto} ❞`)}` : "";
+		return new Text(data.headline + fork + motto, 0, 0);
 	});
 
 	// Full menu on demand (phase W, box 2) — the README command table + the
@@ -516,7 +518,8 @@ Maximum 3 sentences, plain text, no preamble.`;
 		// startup/new only — a resume/fork/reload re-showing it would be noise
 		if (event.reason === "startup" || event.reason === "new") {
 			const globalStore = path === GLOBAL_STORE ? null : loadStore(GLOBAL_STORE);
-			pi.appendEntry("gtd-welcome", buildWelcome(store, globalStore));
+			// day-cycled motto — date-derived pseudo-state, nothing stored (phase W, box 4)
+			pi.appendEntry("gtd-welcome", { ...buildWelcome(store, globalStore), motto: pickMotto() });
 		}
 
 		const current = getCurrent(store);
