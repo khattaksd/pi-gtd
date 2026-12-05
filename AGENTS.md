@@ -6,6 +6,11 @@ Guidance for AI coding agents working in this repo (`@serendevity/pi-gtd`).
 
 A pi coding-agent extension: capture-first GTD (one current task, an idea inbox per project + a global one, LLM-written resume notes). Plain TypeScript — pi loads `index.ts` directly (jiti), there is **no build step**.
 
+## Scope / planned work
+
+`ROADMAP.md` is the source of truth for planned work (phases + boxes;
+one box per session, commit and stop) — check it before inventing scope.
+
 ## Layout
 
 - `index.ts` — command registrations, agent tools, system-prompt injection, agent event hooks
