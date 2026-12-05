@@ -1,5 +1,26 @@
 # Changelog
 
+## [Unreleased]
+
+### Phase W — the welcome flow
+
+All TUI-only (`appendEntry` + custom renderer): entries render in the transcript but never enter LLM context — zero token toll.
+
+- **Startup welcome** — a compact signpost at session start (`startup`/`new` only; a resume/fork/reload never re-shows it): current task + last-note age (or parked-idea count, or "inbox empty — /gtd-i to capture"), plus the session fork — `/gtd-orient` resume · `/gtd-next` pick from inbox · `/gtd-wrap` close the session
+- **`/gtd-menu`** — the full command table + agent tools (`gtd_idea`, `gtd_show`) on demand, same TUI-only entry type so the compact welcome stays compact
+- **`/gtd-wrap`** — the session-close ritual as a real user turn (like `/gtd-orient`): recap what was done this session, confirm the handoff note reflects the end state (state the delta if stale — never invent state; the auto-handoff rewrites it when the run settles), give the commit boundary ("one task per session; commit and stop"), then offer the fork — `/gtd-done` if finished, or leave current for tomorrow's `/gtd-orient` — and wait for your call
+- **Daily motto** — one GTD-flavored motto under the welcome fork, cycled by local day-of-year (date-derived pseudo-state, nothing stored): set apart on its own line, dim quote marks around accent text
+
+### Fixes
+
+- `/gtd-i`: a bare `-g` is now treated as the global-inbox flag, not captured as idea text
+
+### Tooling & docs
+
+- `npm run release` — one-command release script (guards → test → typecheck → bump → tag → push → publish), with `prep` auto-drafting `[Unreleased]` from commit subjects since the last tag
+- `AGENTS.md` — agent guidance: repo layout, release workflow, pi loading traps, the dogfood scheme (`gtd-dogfood` runs live dev code)
+- `ROADMAP.md` — planned-work source of truth (phases + boxes; one box per session, commit and stop)
+
 ## [0.1.0] - 2026-12-04
 
 - Handoff-note policy settled (per-task notes stay unbounded, dedupe window widened, no committed-handoff convention):
