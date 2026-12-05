@@ -52,11 +52,11 @@ npm run release -- minor   # patch|minor|major: guards → test → typecheck �
 
 `release prep` turns commit subjects into changelog lines, so write them like changelog entries: imperative, scoped, self-explanatory (`gtd-next: adopt global ideas with -g`), never vague (`fix stuff`). Never write `chore: release …` commits by hand — the script creates them.
 
-## Loading / testing this extension in pi (common trap)
+## Loading / testing this extension in pi
 
-- Extensions load **only at pi startup** — restart pi to see code changes
-- `~/.pi/agent/settings.json` `packages` controls what runs:
-  - local-path entry (`/Users/sdk/code/pi-gtd`) → runs this repo, edits live on restart — this is the dev setup
-  - npm entry (`npm:@serendevity/pi-gtd`) → runs a **copied snapshot** under `~/.pi/agent/npm/` — edits here never propagate, and the copy is usually stale
-- Beware: `pi install` (with any package name) rewrites the settings `packages` list and can silently revert the local-path entry back to the npm snapshot. If commands behave like old code, check settings first.
-- `pi install`/`pi remove` don't take effect until restart either
+- Extensions load **only at pi startup** — restart pi to see code changes; `pi install`/`pi remove` don't take effect until restart either
+- This repo loads **no gtd extension** — user-scope `packages` in `~/.pi/agent/settings.json` is empty, so working here means no gtd commands/tools/injection
+- The dogfood/test project is `~/code/gtd-dogfood`: `pi install -l /Users/sdk/code/pi-gtd` wrote a project-scoped **relative local path** (`../../pi-gtd`) to `gtd-dogfood/.pi/settings.json` — it runs live dev code from this repo (edits visible on restart). Project trust is covered by the saved decision on `/Users/sdk/code` in `~/.pi/agent/trust.json`
+- To smoke-test the published artifact instead of dev code: in gtd-dogfood run `pi install npm:@serendevity/pi-gtd` — it runs a **copied snapshot** under `~/.pi/agent/npm/` (edits never propagate, copy is usually stale). Prefer local-path for iterating; use npm only to validate a release
+- Beware: `pi install` rewrites the `packages` list of whichever settings file it targets (never appends) — it can silently drop another entry. If commands behave like old code, check the settings file first
+- Store used by dogfood tests: `gtd-dogfood/.pi/gtd.json` (separate from this repo's own store, which only changes if the extension is loaded here)
