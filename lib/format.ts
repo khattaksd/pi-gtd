@@ -53,6 +53,29 @@ export function buildInjection(store: GtdStore, globalStore: GtdStore | null = n
 	return lines.join("\n");
 }
 
+/** Compact TUI-only welcome body (session_start, startup/new only). Never reaches LLM context. */
+export function buildWelcome(store: GtdStore, globalStore: GtdStore | null = null): { headline: string; fork: string } {
+	const current = getCurrent(store);
+	const ideas = getIdeas(store);
+	const globalCount = globalStore ? getIdeas(globalStore).length : 0;
+
+	let headline: string;
+	if (current) {
+		// the note's age is the staleness cue — /gtd-orient judges freshness from it
+		const last = current.notes.at(-1);
+		const noteAge = last ? ` · last note ${timeAgo(last.at)}` : " · no notes yet";
+		headline = `▶ ${current.text}${noteAge}`;
+	} else if (ideas.length > 0 || globalCount > 0) {
+		const total = ideas.length + globalCount;
+		headline = `nothing current · 📥 ${total} idea${total === 1 ? "" : "s"} parked`;
+	} else {
+		headline = "inbox empty — /gtd-i to capture";
+	}
+
+	const fork = "/gtd-orient resume current · /gtd-next pick from inbox · /gtd-wrap close the session";
+	return { headline, fork };
+}
+
 /** Multi-line plain-text list for /gtd-list and gtd_show */
 export function formatList(store: GtdStore, title: string, globalStore: GtdStore | null = null): string {
 	const current = getCurrent(store);

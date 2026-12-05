@@ -3,7 +3,8 @@
  *
  * One flat list, three states (current / idea / done), exactly one current task.
  * Commands: /gtd /gtd-i /gtd-now /gtd-next /gtd-done /gtd-list
- * UI:       /gtd panel (overlay), always-on footer status line
+ * UI:       /gtd panel (overlay), always-on footer status line,
+ *           TUI-only welcome entry on startup (never in LLM context)
  * Tools:    gtd_idea, gtd_show
  *
  * Storage: <projectRoot>/.pi/gtd.json (gitignored) or ~/.pi/agent/gtd/global.json
@@ -13,8 +14,9 @@ import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import type { Message } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { convertToLlm, serializeConversation } from "@earendil-works/pi-coding-agent";
+import { Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
-import { buildInjection, formatList, shortTime, taskLine, timeAgo } from "./lib/format";
+import { buildInjection, buildWelcome, formatList, shortTime, taskLine, timeAgo } from "./lib/format";
 import { GtdPanel } from "./lib/panel";
 import { applyStatus } from "./lib/status";
 import {
@@ -438,10 +440,25 @@ Maximum 3 sentences, plain text, no preamble.`;
 
 	// ── session continuity ───────────────────────────────────────
 
-	pi.on("session_start", async (_event, ctx) => {
+	// TUI-only welcome (phase W, box 1): appendEntry + custom renderer — it renders
+	// in the transcript but never enters LLM context, so it costs zero tokens.
+	pi.registerEntryRenderer("gtd-welcome", (entry, _options, theme) => {
+		const data = entry.data as { headline: string; fork: string };
+		// bare Text, dim fork — a signpost, not a task list
+		return new Text(`${data.headline}\n${theme.fg("dim", data.fork)}`, 0, 0);
+	});
+
+	pi.on("session_start", async (event, ctx) => {
 		const path = storePathFor(cwdOf(ctx));
 		applyStatus(ctx, path);
 		const store = loadStore(path);
+
+		// startup/new only — a resume/fork/reload re-showing it would be noise
+		if (event.reason === "startup" || event.reason === "new") {
+			const globalStore = path === GLOBAL_STORE ? null : loadStore(GLOBAL_STORE);
+			pi.appendEntry("gtd-welcome", buildWelcome(store, globalStore));
+		}
+
 		const current = getCurrent(store);
 		if (!current) return;
 		const ideas = getIdeas(store).length;

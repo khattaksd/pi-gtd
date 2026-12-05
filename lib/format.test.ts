@@ -1,7 +1,7 @@
 /** pi-gtd — format tests */
 
 import { describe, expect, it } from "vitest";
-import { buildInjection, formatList, shortTime, taskLine, timeAgo } from "./format";
+import { buildInjection, buildWelcome, formatList, shortTime, taskLine, timeAgo } from "./format";
 import { addIdea, addNoteToCurrent, promoteNext } from "./store";
 import type { GtdStore, GtdTask } from "./types";
 
@@ -36,6 +36,43 @@ describe("shortTime + taskLine", () => {
 		const d = new Date(2026, 0, 1, 9, 5);
 		expect(shortTime(d.toISOString())).toBe("09:05");
 		expect(taskLine(mkTask("ab12", "do a thing"))).toBe("ab12 do a thing");
+	});
+});
+
+// ── buildWelcome ──────────────────────────────────────────────
+
+describe("buildWelcome", () => {
+	it("names the current task + note age, with the fork", () => {
+		const store = freshStore();
+		addIdea(store, "ship the thing", null);
+		promoteNext(store);
+		addNoteToCurrent(store, { type: "note", text: "seam picked", at: new Date(Date.now() - 2 * 60_000).toISOString() });
+		const out = buildWelcome(store);
+		expect(out.headline).toContain("ship the thing");
+		expect(out.headline).toContain("last note 2m ago");
+		expect(out.fork).toContain("/gtd-orient");
+		expect(out.fork).toContain("/gtd-next");
+		expect(out.fork).toContain("/gtd-wrap");
+	});
+
+	it("says 'no notes yet' for a task without notes", () => {
+		const store = freshStore();
+		addIdea(store, "ship the thing", null);
+		promoteNext(store);
+		expect(buildWelcome(store).headline).toContain("no notes yet");
+	});
+
+	it("counts parked ideas when nothing is current", () => {
+		const store = freshStore();
+		seed(store);
+		const out = buildWelcome(store, freshStore());
+		expect(out.headline).toContain("nothing current");
+		expect(out.headline).toContain("1 idea parked");
+	});
+
+	it("points at /gtd-i when the inbox is empty", () => {
+		const out = buildWelcome(freshStore(), freshStore());
+		expect(out.headline).toContain("inbox empty — /gtd-i to capture");
 	});
 });
 
