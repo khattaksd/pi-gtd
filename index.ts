@@ -2,7 +2,7 @@
  * pi-gtd — capture-first task tracking for pi
  *
  * One flat list, three states (current / idea / done), exactly one current task.
- * Commands: /gtd /gtd-i /gtd-now /gtd-next /gtd-orient /gtd-done /gtd-q /gtd-list /gtd-menu
+ * Commands: /gtd /gtd-i /gtd-now /gtd-next /gtd-orient /gtd-wrap /gtd-done /gtd-q /gtd-list /gtd-menu
  * UI:       /gtd panel (overlay), always-on footer status line,
  *           TUI-only welcome entry on startup (never in LLM context)
  * Tools:    gtd_idea, gtd_show
@@ -217,6 +217,34 @@ export default function gtdExtension(pi: ExtensionAPI) {
 					"3. WAIT for my confirmation — do not start work yet.",
 					"",
 					"One task per session; park anything off-topic with gtd_idea.",
+				].join("\n"),
+			);
+		},
+	});
+
+	pi.registerCommand("gtd-wrap", {
+		description: "Close the session: recap, confirm the handoff note, commit boundary, then /gtd-done or leave current",
+		handler: async (_args, ctx) => {
+			const path = storePathFor(cwdOf(ctx));
+			const store = loadStore(path);
+			const current = getCurrent(store);
+			if (!current) {
+				ctx.ui.notify("Nothing current — nothing to wrap (/gtd-next picks one first)", "info");
+				return;
+			}
+			// staleness cue, same doctrine as /gtd-orient — the agent judges freshness
+			const last = current.notes.at(-1);
+			const noteAge = last ? ` (last note ${timeAgo(last.at)})` : " (no notes yet)";
+			// a real user turn: it must reach the model to run. The detailed rules live in
+			// the README — this prompt is the cue, not the source of truth.
+			kickOff(
+				pi,
+				[
+					`▶ Wrap up this session on "${current.text}"${noteAge}:`,
+					"1. Recap in one or two lines what was accomplished this session.",
+					"2. Check the last handoff note against the end state: if it's fresh and accurate, say so; if it's missing or stale, state the delta worth pinning — do not invent state. The handoff is rewritten when this run settles; /gtd-q pins a decision I already know matters.",
+					"3. State the commit boundary: what's uncommitted, and whether now is a clean commit point (one task per session; commit and stop).",
+					"4. Offer the fork and WAIT for my call — /gtd-done if the task is finished, or leave it current for tomorrow's /gtd-orient. Do not commit and do not mark done yourself.",
 				].join("\n"),
 			);
 		},
@@ -460,6 +488,7 @@ Maximum 3 sentences, plain text, no preamble.`;
 		"  /gtd-now     show the current task",
 		"  /gtd-next    promote the next idea to current, then pick: start work or discuss (-g → global)",
 		"  /gtd-orient  session ritual: agent recaps the current task, proposes next action, waits",
+		"  /gtd-wrap    close the session: recap, note check, commit boundary, /gtd-done fork",
 		"  /gtd-done    mark the current task done",
 		"  /gtd-q       save a Q&A note on the current task",
 		"  /gtd-list    plain-text list",

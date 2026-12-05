@@ -22,6 +22,7 @@ Ships as TypeScript source — no build step. `pi-gtd` is a [pi package](https:/
 | `/gtd-now` | Show the current task |
 | `/gtd-next` | Promote the next idea to current (old current parks back to inbox), then pick: **Start work** (kicks off the agent on it) or **Discuss first** (agent talks approach, no code). `esc`/timeout = just promote. `-g` → promote from the global inbox (the idea moves into this project) |
 | `/gtd-orient` | Start-of-session ritual on the current task: agent recaps from the last note (with staleness check), proposes the next action, **waits for your confirmation** |
+| `/gtd-wrap` | End-of-session ritual: agent recaps the session, confirms the handoff note reflects the end state (states the delta if not), gives the commit boundary ("one task per session; commit and stop"), then offers the fork — `/gtd-done` or leave current for tomorrow's `/gtd-orient`. Waits for your call |
 | `/gtd-done` | Mark the current task done |
 | `/gtd-q` | Save a Q&A note on the current task (question → input box, answer → editor) |
 | `/gtd-list` | Plain-text list |
