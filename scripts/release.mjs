@@ -80,7 +80,8 @@ run("npm test");
 run("npm run typecheck");
 
 // ── 2–3. changelog + version bump ───────────────────────────────
-const nextVersion = out(`npm version ${bump} --no-git-tag-version`);
+// npm version prints "v0.2.0" — strip the v so `v${nextVersion}` below doesn't become vv0.2.0
+const nextVersion = out(`npm version ${bump} --no-git-tag-version`).replace(/^v/, "");
 const today = new Date().toISOString().slice(0, 10);
 if (changelogRequired) {
 	writeFileSync(
