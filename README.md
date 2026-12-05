@@ -25,6 +25,7 @@ Ships as TypeScript source — no build step. `pi-gtd` is a [pi package](https:/
 | `/gtd-done` | Mark the current task done |
 | `/gtd-q` | Save a Q&A note on the current task (question → input box, answer → editor) |
 | `/gtd-list` | Plain-text list |
+| `/gtd-menu` | Full command menu in the transcript (TUI-only, never enters LLM context) |
 
 ## Tools (for the agent)
 

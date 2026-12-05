@@ -2,7 +2,7 @@
  * pi-gtd — capture-first task tracking for pi
  *
  * One flat list, three states (current / idea / done), exactly one current task.
- * Commands: /gtd /gtd-i /gtd-now /gtd-next /gtd-done /gtd-list
+ * Commands: /gtd /gtd-i /gtd-now /gtd-next /gtd-orient /gtd-done /gtd-q /gtd-list /gtd-menu
  * UI:       /gtd panel (overlay), always-on footer status line,
  *           TUI-only welcome entry on startup (never in LLM context)
  * Tools:    gtd_idea, gtd_show
@@ -443,9 +443,40 @@ Maximum 3 sentences, plain text, no preamble.`;
 	// TUI-only welcome (phase W, box 1): appendEntry + custom renderer — it renders
 	// in the transcript but never enters LLM context, so it costs zero tokens.
 	pi.registerEntryRenderer("gtd-welcome", (entry, _options, theme) => {
-		const data = entry.data as { headline: string; fork: string };
+		const data = entry.data as { headline: string; fork?: string };
 		// bare Text, dim fork — a signpost, not a task list
-		return new Text(`${data.headline}\n${theme.fg("dim", data.fork)}`, 0, 0);
+		const fork = data.fork ? `\n${theme.fg("dim", data.fork)}` : "";
+		return new Text(data.headline + fork, 0, 0);
+	});
+
+	// Full menu on demand (phase W, box 2) — the README command table + the
+	// agent-facing tools, same TUI-only entry type so the compact welcome stays compact.
+	const MENU = [
+		"pi-gtd — capture-first GTD for pi: one flat list, three states, exactly one current task.",
+		"",
+		"Commands:",
+		"  /gtd         interactive panel (↑↓ select · ⏎ promote · d done · x drop · esc close)",
+		"  /gtd-i <t>   capture an idea instantly (-g → global inbox)",
+		"  /gtd-now     show the current task",
+		"  /gtd-next    promote the next idea to current, then pick: start work or discuss (-g → global)",
+		"  /gtd-orient  session ritual: agent recaps the current task, proposes next action, waits",
+		"  /gtd-done    mark the current task done",
+		"  /gtd-q       save a Q&A note on the current task",
+		"  /gtd-list    plain-text list",
+		"",
+		"Tools (for the agent):",
+		"  gtd_idea     park an idea / off-topic request without switching context",
+		"  gtd_show     show current task + inboxes",
+		"",
+		"Notes: you pin decisions with /gtd-q; after each settled run the agent writes a ≤3-sentence",
+		"handoff so the next session resumes without re-discovery.",
+	].join("\n");
+
+	pi.registerCommand("gtd-menu", {
+		description: "Show the full pi-gtd command menu (TUI-only)",
+		handler: async () => {
+			pi.appendEntry("gtd-welcome", { headline: MENU });
+		},
 	});
 
 	pi.on("session_start", async (event, ctx) => {
