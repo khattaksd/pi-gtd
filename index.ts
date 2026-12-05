@@ -473,9 +473,10 @@ Maximum 3 sentences, plain text, no preamble.`;
 	// in the transcript but never enters LLM context, so it costs zero tokens.
 	pi.registerEntryRenderer("gtd-welcome", (entry, _options, theme) => {
 		const data = entry.data as { headline: string; fork?: string; motto?: string };
-		// bare Text, dim fork + motto — a signpost, not a task list
+		// bare Text, dim fork — a signpost, not a task list
 		const fork = data.fork ? `\n${theme.fg("dim", data.fork)}` : "";
-		const motto = data.motto ? `\n${theme.fg("dim", `❝ ${data.motto} ❞`)}` : "";
+		// motto: blank line + dim quotes around accent text — set apart from the state of the world
+		const motto = data.motto ? `\n\n${theme.fg("dim", "❝ ")}${theme.fg("accent", data.motto)}${theme.fg("dim", " ❞")}` : "";
 		return new Text(data.headline + fork + motto, 0, 0);
 	});
 
